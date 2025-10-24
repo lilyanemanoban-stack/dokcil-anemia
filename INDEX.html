@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Darah Sehat - Kuis Anemia</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif; /* Font lucu untuk anak */
+            background: linear-gradient(to bottom, #FFB6C1, #ADD8E6); /* Gradient soft pink to blue */
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        h1 {
+            color: #FFFFFF;
+            background-color: #90EE90;
+            padding: 15px;
+            border-radius: 20px;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .character {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            width: 80px;
+            height: 80px;
+            background: url('https://via.placeholder.com/80x80/90EE90/FFFFFF?text=Hero') no-repeat center;
+            background-size: cover;
+            border-radius: 50%;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .progress {
+            width: 80%;
+            height: 20px;
+            background-color: #FFFFFF;
+            border-radius: 10px;
+            margin: 20px auto;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #90EE90;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        .question {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            margin: 20px auto;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .options {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .option {
+            background-color: #90EE90;
+            border: none;
+            padding: 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            width: 120px;
+            height: 120px;
+            margin: 10px;
+            position: relative;
+        }
+        .option:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .option img {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+        }
+        .feedback {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #ADD8E6;
+            animation: slideIn 0.5s;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        .score {
+            font-size: 24px;
+            color: #FFFFFF;
+            background-color: #90EE90;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        button {
+            background-color: #ADD8E6;
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #87CEEB;
+        }
+        .hidden {
+            display: none;
+        }
+        .sticker {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: url('https://via.placeholder.com/50x50/FFB6C1/FFFFFF?text=Sticker') no-repeat center;
+            background-size: cover;
+            animation: spin 2s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #90EE90;
+            animation: fall 3s linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="character" id="hero"></div>
+    <h1>Petualangan Darah Sehat - Kuis Pilih Makanan Anemia</h1>
+    <p>Hai Super Hero Darah! Seret makanan ke kotak jawaban untuk pilih yang benar. Ada 5 soal!</p>
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div id="quiz">
+        <div class="question" id="q1">
+            <h2>Soal 1: Mana makanan yang baik untuk darah kuat?</h2>
+            <div class="options" id="options1">
+                <div class="option" draggable="true" ondragstart="drag(event)" id="bayam"><img src="https://via.placeholder.com/100x100/90EE90/FFFFFF?text=Bayam" alt="Bayam"></div>
+                <div class="option" draggable="true" ondragstart="drag(event)" id="eskrim"><img src="https://via.placeholder.com/100x100/FFB6C1/FFFFFF?text=Es+Krim" alt="Es Krim"></div>
+                <div class="option" draggable="true" ondragstart="drag(event)" id="jus"><img src="https://via.placeholder.com/100x100/ADD8E6/FFFFFF?text=Jus+Jeruk" alt="Jus Jeruk"></div>
+            </div>
+            <div id="dropZone1" class="option" ondrop="drop(event)" ondragover="allowDrop(event)" style="background-color: #FFFFFF; border: 2px dashed #90EE90;">Seret ke sini!</div>
+            <div class="feedback" id="feedback1"></div>
+            <button onclick="showTip(1)">Tips</button>
+        </div>
+        
+        <!-- Soal 2-5 serupa, tapi disembunyikan untuk singkatnya; tambahkan di kode asli -->
+        <div class="question hidden" id="q2">
+            <h2>Soal 2: Pilih yang membantu mencegah anemia!</h2>
+            <div class="options" id="options2">
+                <div class="option" draggable="true" ondragstart="drag(event)" id="kacang"><img src="https://via.placeholder.com/100x100/90EE90/FFFFFF?text=Kacang+Merah" alt="Kacang Merah"></div>
+                <div class="option" draggable="true" ondragstart="drag(event)" id="permen"><img src="https://via.placeholder.com/100x100/FFB6C1/FFFFFF?text=Permen" alt="Permen"></div>
+                <div class="option" draggable="true" ondragstart="drag(event)" id="apel"><img src="https://via.placeholder.com/100x100/ADD8E6/FFFFFF?text=Apel" alt="Apel"></div>
+            </div>
+            <div id="dropZone2" class="option" ondrop="drop(event)" ondragover="allowDrop(event)" style="background-color: #FFFFFF; border: 2px dashed #90EE90;">Seret ke sini!</div>
+            <div class="feedback" id="feedback2"></div>
+            <button onclick="showTip(2)">Tips</button>
+        </div>
+        
+        <!-- Tambahkan q3-q5 dengan struktur serupa -->
+    </div>
+    
+    <div id="result" class="hidden">
+        <div class="score">Skor Kamu: <span id="score">0</span>/5</div>
+        <p>Yay! Kamu Super Hero Darah! Lihat stiker hadiahmu!</p>
+        <div id="stickers"></div>
+        <button onclick="restart()">Main Lagi</button>
+    </div>
+    
+    <script>
+        let currentQuestion = 1;
+        let score = 0;
+        let audioContext;
+        
+        // Inisialisasi audio
+        function initAudio() {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        
+        function playSound(frequency, duration) {
+            if (!audioContext) initAudio();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.value = frequency;
+            oscillator.start();
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+        
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+        
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const dropZone = ev.target;
+            const question = currentQuestion;
+            let isCorrect = false;
+            
+            if (question === 1 && data === 'bayam') isCorrect = true;
+            if (question === 2 && data === 'kacang') isCorrect = true;
+            // Tambahkan untuk q3-q5
+            
+            if (isCorrect) {
+                dropZone.innerHTML = '<img src="' + document.getElementById(data).querySelector('img').src + '" style="width:100px;">';
+                document.getElementById(`feedback${question}`).innerHTML = 'Benar! ' + getExplanation(question);
+                score++;
+                playSound(800, 0.5); // Ding
+                updateProgress();
+                animateHero('happy');
+                setTimeout(() => nextQuestion(), 2000);
+            } else {
+                document.getElementById(`feedback${question}`).innerHTML = 'Coba lagi! ' + getExplanation(question);
+                playSound(300, 0.5); // Boing
+                animateHero('sad');
+            }
+        }
+        
+        function showTip(q) {
+            alert('Tips: Pilih makanan yang kaya zat besi!');
+        }
+        
+        function getExplanation(q) {
+            const explanations = {
+                1: 'Bayam punya zat besi untuk bikin darah merah dan kuat!',
+                2: 'Kacang merah penuh zat besi, seperti bahan bangun darah!'
+            };
+            return explanations[q];
+        }
+        
+        function updateProgress() {
+            const progress = (currentQuestion / 5) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+        
+        function animateHero(mood) {
+            const hero = document.getElementById('hero');
+            hero.style.backgroundImage = mood === 'happy' ? 'url(https://via.placeholder.com/80x80/90EE90/FFFFFF?text=Happy)' : 'url(https://via.placeholder.com/80x80/FFB6C1/FFFFFF?text=Sad)';
+        }
+        
+        function nextQuestion() {
+            document.getElementById(`q${currentQuestion}`).classList.add('hidden');
+            currentQuestion++;
+            if (currentQuestion <= 5) {
+                document.getElementById(`q${currentQuestion}`).classList.remove('hidden');
+            } else {
+                showResult();
+            }
+        }
+        
+        function showResult() {
+            document.getElementById('quiz').classList.add('hidden');
+            document.getElementById('result').classList.remove('hidden');
+            document.getElementById('score').textContent = score;
+            // Tambah stiker animasi
+            for (let i = 0; i < score; i++) {
+                const sticker = document.createElement('div');
+                sticker.className = 'sticker';
+                sticker.style.left = Math.random() * 80 + '%';
+                document.getElementById('stickers').appendChild(sticker);
+            }
+            // Confetti
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                document.body.appendChild(confetti);
+            }
+        }
+        
+        function restart() {
+            location.reload();
+        }
+        
+        // Mulai musik latar (loop sederhana)
+        initAudio();
+        setInterval(() => playSound(440, 0.1), 1000); // Nada latar lembut
+    </script>
+</body>
+</html>
